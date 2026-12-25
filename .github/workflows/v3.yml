@@ -1,0 +1,12 @@
+name: V3
+on: [push]
+jobs:
+  mac:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          ls -d /Applications/Xcode*.app /Library/Developer/CommandLineTools/SDKs/*
+          cd mac
+          swiftc -swift-version 5 -target x86_64-apple-macos12.0 Sources/*.swift -o /tmp/a 2>&1 | grep -A4 "error:" | head -40 || true
+          ls -l /tmp/a || true
