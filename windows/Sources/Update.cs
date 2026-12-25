@@ -12,18 +12,42 @@ namespace MiniJosh
     /// These run on a background thread.
     static class Updater
     {
-        const string Home = "https://raw.githubusercontent.com/JOSH-MOTION/MiniJosh/main/";
+        /// The second is a mirror of the same GitHub files, for when GitHub says "too many requests".
+        public static string[] Homes = { "https://raw.githubusercontent.com/JOSH-MOTION/MiniJosh/main/", "https://cdn.jsdelivr.net/gh/JOSH-MOTION/MiniJosh@main/" };
 
-        static byte[] Get(string name)
+        /// Tries each home until one gives an answer that passes "good". null when none does.
+        static byte[] Get(string name, Func<byte[], bool> good)
         {
             ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;      // TLS 1.2
-            using (var w = new WebClient()) { w.Headers["Cache-Control"] = "no-cache"; return w.DownloadData(Home + name); }
+            foreach (string home in Homes)
+                try
+                {
+                    using (var w = new WebClient())
+                    {
+                        w.Headers["Cache-Control"] = "no-cache";
+                        byte[] d = w.DownloadData(home + name);
+                        if (good(d)) return d;
+                    }
+                }
+                catch (WebException) { }
+            return null;
         }
 
         /// null means it couldn't check.
         public static Release Check()
         {
-            try { return Release.Parse(Encoding.UTF8.GetString(Get("version.txt"))); } catch (Exception) { return null; }
+            try
+            {
+                Release r = null;
+                Get("version.txt", d => (r = Release.Parse(Encoding.UTF8.GetString(d))) != null);
+                return r;
+            }
+            catch (Exception) { return null; }
+        }
+
+        static string Print(byte[] data)
+        {
+            using (var sha = SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(data)).Replace("-", "").ToLowerInvariant();
         }
 
         /// A small zip reader, so no extra Windows library is needed. Reads the list at the end of the zip.
@@ -60,11 +84,9 @@ namespace MiniJosh
             string folder = Path.Combine(Path.GetTempPath(), "MiniJosh-" + Guid.NewGuid().ToString("N"));
             try
             {
-                byte[] data;
-                try { data = Get("downloads/Mini-Josh-Windows.zip"); } catch (WebException) { return "I couldn't download it. Check the internet and try again."; }
-                string print;
-                using (var sha = SHA256.Create()) print = BitConverter.ToString(sha.ComputeHash(data)).Replace("-", "").ToLowerInvariant();
-                if (print != r.Hash) return "The new version isn't ready yet. I'll try again later.";
+                // Only a file with the exact fingerprint from version.txt is accepted.
+                byte[] data = Get("downloads/Mini-Josh-Windows.zip", d => Print(d) == r.Hash);
+                if (data == null) return "I couldn't get the new version now. Check the internet, or try again later.";
 
                 Directory.CreateDirectory(folder);
                 Unzip(data, folder);

@@ -3,25 +3,30 @@ import CryptoKit
 
 /// Fetches new versions from Josh's GitHub. Nothing is installed until you click "Update now".
 final class Updater {
-    static let home = "https://raw.githubusercontent.com/JOSH-MOTION/MiniJosh/main/"
+    /// The second is a mirror of the same GitHub files, for when GitHub says "too many requests".
+    static var homes = ["https://raw.githubusercontent.com/JOSH-MOTION/MiniJosh/main/",
+                        "https://cdn.jsdelivr.net/gh/JOSH-MOTION/MiniJosh@main/"]
     static var mine: Int { Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0 }
 
     private(set) var working = false
 
-    private func get(_ name: String, _ done: @escaping (Data?) -> Void) {
-        guard let url = URL(string: Self.home + name) else { done(nil); return }
+    /// Tries each home until one gives an answer that passes `good`.
+    private func get(_ name: String, home: Int = 0, good: @escaping (Data) -> Bool, _ done: @escaping (Data?) -> Void) {
+        guard home < Self.homes.count, let url = URL(string: Self.homes[home] + name) else { done(nil); return }
         var r = URLRequest(url: url)
         r.cachePolicy = .reloadIgnoringLocalCacheData
         r.timeoutInterval = 60
         URLSession.shared.dataTask(with: r) { data, answer, _ in
-            done((answer as? HTTPURLResponse)?.statusCode == 200 ? data : nil)
+            if (answer as? HTTPURLResponse)?.statusCode == 200, let d = data, good(d) { done(d) }
+            else { self.get(name, home: home + 1, good: good, done) }
         }.resume()
     }
 
     /// Answers on the main thread. nil means it couldn't check.
     func check(_ done: @escaping (Release?) -> Void) {
-        get("version.txt") { data in
-            let r = data.flatMap { Release.parse(String(decoding: $0, as: UTF8.self)) }
+        let read: (Data) -> Release? = { Release.parse(String(decoding: $0, as: UTF8.self)) }
+        get("version.txt", good: { read($0) != nil }) { data in
+            let r = data.flatMap(read)
             DispatchQueue.main.async { done(r) }
         }
     }
@@ -33,10 +38,10 @@ final class Updater {
         let finish: (String?) -> Void = { problem in
             DispatchQueue.main.async { self.working = false; done(problem) }
         }
-        get("downloads/Mini-Josh.zip") { data in
-            guard let data = data else { finish("I couldn't download it. Check the internet and try again."); return }
-            let print = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-            guard print == r.mac else { finish("The new version isn't ready yet. I'll try again later."); return }
+        // Only a file with the exact fingerprint from version.txt is accepted.
+        let right: (Data) -> Bool = { SHA256.hash(data: $0).map { String(format: "%02x", $0) }.joined() == r.mac }
+        get("downloads/Mini-Josh.zip", good: right) { data in
+            guard let data = data else { finish("I couldn't get the new version now. Check the internet, or try again later."); return }
             let folder = FileManager.default.temporaryDirectory.appendingPathComponent("MiniJosh-" + UUID().uuidString)
             defer { try? FileManager.default.removeItem(at: folder) }
             do {
