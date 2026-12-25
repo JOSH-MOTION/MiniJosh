@@ -1,4 +1,4 @@
-version=3
-note=New Refresh button: I close the apps you're not using, all at once, to free memory and cool the machine.
-mac=d0a300baeb3d89c32c4b9bc1e89f1d8f6bde570ea56b4a528f96aac402586ba0
-windows=4d0cad5cd69a3aaa53577415a82825201dc0fe245a59a051fe8f25625d797a7e
+version=4
+note=Fixes installing on older Macs. Plus Refresh: I close the apps you're not using, all at once.
+mac=9edc1c9f7e2114d65b3b60735bf4a31d845cfbd345d2ef7a26c40c428428fcfd
+windows=ab73db05983b76f2922bfcd1a9e875b92605a3ae788d173848768c0266943422
