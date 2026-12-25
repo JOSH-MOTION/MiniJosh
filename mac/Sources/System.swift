@@ -79,6 +79,13 @@ final class Sampler {
     }
 }
 
+func daysSinceRestart() -> Int {
+    var t = timeval()
+    var size = MemoryLayout<timeval>.size
+    guard sysctlbyname("kern.boottime", &t, &size, nil, 0) == 0, t.tv_sec > 0 else { return 0 }
+    return Int(Date().timeIntervalSince1970 - Double(t.tv_sec)) / 86400
+}
+
 /// One line a minute, on this Mac only. Used for the HDMI comparison.
 final class History {
     let file: URL

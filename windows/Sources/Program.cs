@@ -167,6 +167,12 @@ namespace MiniJosh
 
         void Warn(Snapshot s)
         {
+            if ((s.Mem >= 88 || s.Hot) && IdleApps().Count >= 2)
+            {
+                OfferRefresh(s.Mem >= 88 ? "Chale, memory is almost full ooo. Let me refresh the PC."
+                    : "Chale, save your work ooo! The machine is heating up. Put it on a hard table so cool air can pass under it, and let me refresh it.");
+                return;
+            }
             if (s.Mem >= 88)
             {
                 AppUse big = s.Apps.Where(MayClose).OrderByDescending(a => a.MemMB).FirstOrDefault();
@@ -196,6 +202,44 @@ namespace MiniJosh
             if (a == null) return;
             if (set.On("autoClose")) Close(a, "You weren't using " + a.Title + ", so I closed it. About " + Core.Size(a.MemMB) + " back.");
             else Ask("You haven't touched " + a.Title + " for " + (int)(unused[a.Name] / 60) + " minutes and it's holding about " + Core.Size(a.MemMB) + ". Close it?", a);
+        }
+
+        // ---- Refresh
+
+        /// Open apps you haven't touched for 10 minutes and that aren't busy with something.
+        List<AppUse> IdleApps()
+        {
+            var never = Never;
+            return now.Apps.Where(a => a.HasWindow && !a.Active && !never.Contains(a.Name) && a.Cpu < 1 && unused.ContainsKey(a.Name) && unused[a.Name] >= 600)
+                .OrderByDescending(a => a.MemMB).ToList();
+        }
+
+        void OfferRefresh(string intro)
+        {
+            var list = IdleApps();
+            Say(intro + "\n\nI'll close the apps you're not using: " + Core.Names(list.Select(a => a.Title).ToList()) + ". They're holding about " + Core.Size(list.Sum(a => a.MemMB)) + ".", 60,
+                Button("Refresh now", () => RefreshPc(list)), Button("Not now", () => { }));
+        }
+
+        void AskRefresh()
+        {
+            bubble.Hide1();
+            if (IdleApps().Count > 0) { OfferRefresh("Let me refresh the PC."); return; }
+            Say("There's no unused app to close right now. I count an app as unused after 10 minutes.\n\n"
+                + (Core.RestartTip(Native.DaysSinceRestart()) ?? "If it still feels slow, close some browser tabs, or save your work and restart."), 15);
+        }
+
+        void RefreshPc(List<AppUse> list)
+        {
+            double before = now.Mem;
+            foreach (AppUse a in list) { quiet[a.Name] = DateTime.Now.AddHours(SnoozeHours); Native.CloseApp(a.Name); }
+            Say("Refreshing, wait small...", 14);
+            After(8, () =>
+            {
+                var open = list.Where(a => Native.HasWindows(a.Name)).ToList();
+                var back = list.Where(a => !open.Contains(a) && Native.IsRunning(a.Name)).Select(a => a.Title).ToList();
+                Say(Core.Refreshed(before, Native.MemoryLoad(), list.Count - open.Count - back.Count, open.Select(a => a.Title).ToList(), back), 15);
+            });
         }
 
         void Ask(string text, AppUse a)
@@ -357,7 +401,7 @@ namespace MiniJosh
             t.Append("Memory " + (int)now.Mem + "% (" + word + ")\nProcessor " + (int)now.Cpu + "%\nSecond screen: " + (now.SecondScreen ? "connected" : "no") + "\n\nUsing the most memory:\n");
             foreach (AppUse a in now.Apps.Take(4)) t.Append("   " + a.Title + ": " + Core.Size(a.MemMB) + "\n");
             t.Append("Busiest: " + (top == null ? "-" : top.Title));
-            Say(t.ToString(), 25, Button("Why is it slow?", ShowReport));
+            Say(t.ToString(), 25, Button("Refresh", AskRefresh), Button("Why is it slow?", ShowReport));
         }
 
         void ShowReport()
@@ -481,6 +525,7 @@ namespace MiniJosh
             var m = menu.Items;
             m.Clear();
             m.Add(Item("How is my PC doing?", false, () => { bubble.Hide1(); ShowStatus(); }));
+            m.Add(Item("Refresh my PC", false, AskRefresh));
             m.Add(Item("Why is it slow?", false, ShowReport));
             m.Add(new ToolStripSeparator());
             var list = drives == null ? new List<Drive>() : drives.Values.OrderBy(d => d.Letter).ToList();

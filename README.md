@@ -24,6 +24,10 @@ If it asks for Apple's Command Line Tools, click **Install**, wait for it to fin
 
 He checks for a new version a few times a day and asks before installing it. You can also right-click him and choose **Check for updates**.
 
+## Refresh
+
+Right-click him and choose **Refresh**. He closes the apps you haven't touched for 10 minutes, after showing you which ones. He never closes anything by force.
+
 ## Privacy
 
 He sees the name of the app in front of you. On Windows he also checks a browser's window title for a video site such as YouTube. Nothing he sees or records leaves your computer. The only thing he does online is fetch updates from this page.

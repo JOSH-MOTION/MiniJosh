@@ -81,6 +81,9 @@ namespace MiniJosh
             return GlobalMemoryStatusEx(ref m) ? m.Load : 0;
         }
 
+        [DllImport("kernel32.dll")] static extern ulong GetTickCount64();
+        public static int DaysSinceRestart() { return (int)(GetTickCount64() / 86400000); }
+
         static long lastIdle, lastAll;
         public static double CpuLoad()
         {

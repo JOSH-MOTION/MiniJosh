@@ -192,6 +192,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func warn(_ s: Snapshot) {
         let open = running()
+        if s.pressure >= 2 || s.hot, idleApps().count >= 2 {
+            offerRefresh(s.pressure >= 2 ? "Chale, memory is almost full ooo. Let me refresh the Mac."
+                : "Chale, save your work ooo! The machine is heating up. Put it on a hard table so cool air can pass under it, and let me refresh it.")
+            return
+        }
         if s.pressure >= 2 {
             // Biggest app you are not using right now.
             let target = open
@@ -233,6 +238,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             let mins = Int((unusedFor[o.app.processIdentifier] ?? 0) / 60)
             ask("You haven't touched \(o.name) for \(mins) minutes and it's holding about \(mb). Close it?", o.app, o.name)
+        }
+    }
+
+    // MARK: Refresh
+
+    /// Open apps you haven't touched for 10 minutes and that aren't busy with something.
+    func idleApps() -> [(app: NSRunningApplication, name: String, mb: Double)] {
+        running().compactMap { o -> (app: NSRunningApplication, name: String, mb: Double)? in
+            guard !o.app.isActive, !protected.contains(o.name), let u = use(o.name), u.cpu < 3,
+                  (unusedFor[o.app.processIdentifier] ?? 0) >= 600 else { return nil }
+            return (app: o.app, name: o.name, mb: u.memMB)
+        }.sorted { $0.mb > $1.mb }
+    }
+
+    func offerRefresh(_ intro: String) {
+        let list = idleApps()
+        let mb = list.reduce(0) { $0 + $1.mb }
+        say("\(intro)\n\nI'll close the apps you're not using: \(Core.names(list.map { $0.name })). They're holding about \(Core.size(mb)).", 60, [
+            ("Refresh now", { [weak self] in self?.refresh(list.map { (app: $0.app, name: $0.name) }) }),
+            ("Not now", {})
+        ])
+    }
+
+    func askRefresh() {
+        bubble.hide()
+        if !idleApps().isEmpty { offerRefresh("Let me refresh the Mac."); return }
+        let tip = Core.restartTip(days: daysSinceRestart())
+            ?? "If it still feels slow, close some browser tabs, or save your work and restart."
+        say("There's no unused app to close right now. I count an app as unused after 10 minutes.\n\n\(tip)", 15)
+    }
+
+    func refresh(_ list: [(app: NSRunningApplication, name: String)]) {
+        let before = now.memUsedPct
+        for o in list { quietUntil[o.name] = Date().addingTimeInterval(snooze); _ = o.app.terminate() }
+        say("Refreshing, wait small...", 14)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+            self?.check()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                guard let self = self else { return }
+                let open = list.filter { !$0.app.isTerminated }.map { $0.name }
+                self.say(Core.refreshed(before: before, after: self.now.memUsedPct, closed: list.count - open.count, open: open), 15)
+            }
         }
     }
 
@@ -313,7 +360,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Using the most memory:
         \(mem)
         Busiest: \(Core.friendly(busy?.name ?? "-"))
-        """, 25, [("Why is it slow?", { [weak self] in self?.showReport() })])
+        """, 25, [("Refresh", { [weak self] in self?.askRefresh() }), ("Why is it slow?", { [weak self] in self?.showReport() })])
     }
 
     func showReport() {
@@ -426,6 +473,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func fill(_ m: NSMenu) {
         m.removeAllItems()
         m.addItem(MenuItem("How is my Mac doing?") { [weak self] in self?.bubble.hide(); self?.showStatus() })
+        m.addItem(MenuItem("Refresh my Mac") { [weak self] in self?.askRefresh() })
         m.addItem(MenuItem("Why is it slow? (laptop vs HDMI)") { [weak self] in self?.showReport() })
         m.addItem(.separator())
         let drives = devices?.drives ?? []

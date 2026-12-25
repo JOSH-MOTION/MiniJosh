@@ -138,6 +138,24 @@ enum Core {
         }
     }
 
+    // MARK: Refresh
+
+    static func names(_ n: [String]) -> String {
+        n.count > 4 ? n.prefix(4).joined(separator: ", ") + " and \(n.count - 4) more" : n.joined(separator: ", ")
+    }
+
+    static func refreshed(before: Double, after: Double, closed: Int, open: [String]) -> String {
+        var t = closed == 0 ? "Nothing closed yet." : "Refreshed! I closed \(closed) app\(closed == 1 ? "" : "s")."
+        if closed > 0 && before - after >= 1 { t += " Memory went from \(Int(before))% to \(Int(after))%." }
+        if !open.isEmpty { t += "\n\nStill open: \(names(open)). They may be asking you to save something, so check them." }
+        return t
+    }
+
+    /// Restarting is the real refresh. Worth saying after a week.
+    static func restartTip(days: Int) -> String? {
+        days >= 7 ? "The machine has been on for \(days) days. Save your work and restart it: that's the real refresh." : nil
+    }
+
     // MARK: History log
 
     static let logHeader = "time,cpu,mem,pressure,swapMB,hot,external,windowserver,kerneltask,topcpu"

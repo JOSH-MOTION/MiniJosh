@@ -30,7 +30,7 @@ namespace MiniJosh
     /// version.txt on GitHub: one "name=value" per line.
     public class Release
     {
-        public const int Mine = 2;
+        public const int Mine = 3;
         public int Version;
         public string Note, Hash;
 
@@ -105,6 +105,26 @@ namespace MiniJosh
         public static string Size(double mb)
         {
             return mb >= 1024 ? (mb / 1024).ToString("0.0", CultureInfo.InvariantCulture) + " GB" : Math.Round(mb) + " MB";
+        }
+
+        public static string Names(List<string> n)
+        {
+            return n.Count > 4 ? string.Join(", ", n.Take(4).ToArray()) + " and " + (n.Count - 4) + " more" : string.Join(", ", n.ToArray());
+        }
+
+        public static string Refreshed(double before, double after, int closed, List<string> open, List<string> background)
+        {
+            string t = closed == 0 ? "Nothing closed yet." : "Refreshed! I closed " + closed + (closed == 1 ? " app." : " apps.");
+            if (closed > 0 && before - after >= 1) t += " Memory went from " + (int)before + "% to " + (int)after + "%.";
+            if (open.Count > 0) t += "\n\nStill open: " + Names(open) + ". They may be asking you to save something, so check them.";
+            if (background.Count > 0) t += "\n\nStill running near the clock: " + Names(background) + ". Right-click their icon there and choose Quit.";
+            return t;
+        }
+
+        /// Restarting is the real refresh. Worth saying after a week.
+        public static string RestartTip(int days)
+        {
+            return days >= 7 ? "The PC has been on for " + days + " days. Save your work and restart it: that's the real refresh." : null;
         }
 
         public static string LogLine(Snapshot s, long time)
