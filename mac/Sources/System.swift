@@ -13,7 +13,8 @@ final class Sampler {
         s.memUsedPct = memory()
         s.pressure = pressure()
         s.swapMB = swap()
-        s.apps = Core.group(Core.parsePS(processes()))
+        s.apps = Core.group(Core.parsePS(run("/bin/ps", ["-Axww", "-o", "pid=,pcpu=,rss=,comm="])))
+        s.awake = Core.screenKeepers(run("/usr/bin/pmset", ["-g", "assertions"]))
         return s
     }
 
@@ -64,10 +65,10 @@ final class Sampler {
         return r == 0 ? Double(x.xsu_used) / 1_048_576 : 0
     }
 
-    private func processes() -> String {
+    private func run(_ tool: String, _ args: [String]) -> String {
         let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/bin/ps")
-        p.arguments = ["-Axww", "-o", "pid=,pcpu=,rss=,comm="]
+        p.executableURL = URL(fileURLWithPath: tool)
+        p.arguments = args
         p.environment = ["LC_ALL": "C"]
         let pipe = Pipe()
         p.standardOutput = pipe

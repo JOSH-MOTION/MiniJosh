@@ -443,7 +443,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
               let front = NSWorkspace.shared.frontmostApplication, let url = front.bundleURL else { return }
         let app = Core.appName(url.path)
         let kind = Companion.kind(of: app)
-        watchingMovie = kind == .movie || (kind == .browser && Probe.isPlayingVideo(app))
+        watchingMovie = kind == .movie || (kind == .browser && Core.isPlayingVideo(app, now.awake))
         guard let r = companion.look(app: app, movie: watchingMovie, hot: now.hot, warm: now.warm,
                                      hour: Calendar.current.component(.hour, from: Date()), away: awaySeconds,
                                      key: "Cmd + S", now: ProcessInfo.processInfo.systemUptime) else { return }

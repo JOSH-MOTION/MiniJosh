@@ -1,0 +1,38 @@
+# Builds Mini Josh on real Macs and Windows, so a broken version never reaches anyone.
+name: Build
+on: [push]
+permissions:
+  contents: read
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and start
+        run: |
+          swiftc --version
+          bash mac/install.command || { cat mac/build.log; exit 1; }
+          sleep 20
+          pgrep -x MiniJosh || { echo "::error::He did not stay open"; exit 1; }
+          head -3 "$HOME/Library/Application Support/MiniJosh/history.csv"
+      - name: Errors
+        if: failure()
+        run: grep "error:" mac/build.log | sort -u | head -9 | sed 's/^/::error::/'
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and start
+        shell: cmd
+        run: |
+          call windows\install.bat /update
+          if errorlevel 1 (type windows\build.log & exit /b 1)
+          start "" "%LOCALAPPDATA%\MiniJosh\MiniJosh.exe"
+          ping -n 20 127.0.0.1 >nul
+          tasklist | findstr MiniJosh.exe || exit /b 1
+          if exist "%LOCALAPPDATA%\MiniJosh\error.log" (type "%LOCALAPPDATA%\MiniJosh\error.log" & exit /b 1)
+          exit /b 0

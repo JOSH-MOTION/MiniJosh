@@ -26,7 +26,7 @@ build() {   # $1 = SDK folder, or empty for the Mac's default
 : > build.log
 OK=no
 build "" && OK=yes
-if [ $OK = no ]; then
+if [ $OK = no ] && grep -q "SDK is not supported by the compiler" build.log; then
   # Apple's tools are sometimes half-updated: the newest SDK doesn't match the compiler.
   # An older SDK is usually still there, so try each one.
   echo "Trying another way, please wait..."
@@ -36,11 +36,12 @@ if [ $OK = no ]; then
 fi
 unset SDKROOT
 if [ $OK = no ]; then
-  grep "error:" build.log | head -5
+  echo; grep "error:" build.log | sort -u | head -8
+  cp build.log "$HOME/Downloads/MiniJosh-build.log" 2>/dev/null
   if grep -q "SDK is not supported by the compiler" build.log; then
     say_and_stop "Apple's Command Line Tools on this Mac are out of step. Open System Settings > General > Software Update, install any Command Line Tools update, then run this again."
   fi
-  say_and_stop "The build failed. Send Claude the file build.log from this folder."
+  say_and_stop "The build failed. Send Claude the lines above. The full log is MiniJosh-build.log in your Downloads."
 fi
 
 cp Resources/* "$NEW/Contents/Resources/"

@@ -24,6 +24,7 @@ struct Snapshot {
     var warm: Bool = false
     var externalScreen: Bool = false
     var apps: [AppUse] = []
+    var awake: [String] = []     // programs keeping the screen on, as video players do
 }
 
 /// version.txt on GitHub: one "name=value" per line.
@@ -104,6 +105,22 @@ enum Core {
             return String(part.dropLast(4))
         }
         return path.split(separator: "/").last.map(String.init) ?? path
+    }
+
+    /// Reads `pmset -g assertions`. Lines look like:
+    ///    pid 512(Google Chrome): [0x..] 00:01:10 PreventUserIdleDisplaySleep named: "Video Wake Lock"
+    static func screenKeepers(_ text: String) -> [String] {
+        text.split(separator: "\n").compactMap { line -> String? in
+            guard line.contains("PreventUserIdleDisplaySleep") || line.contains("NoDisplaySleepAssertion"),
+                  line.contains("pid "), let a = line.firstIndex(of: "("),
+                  let b = line.range(of: "):")?.lowerBound, a < b else { return nil }
+            return String(line[line.index(after: a)..<b])
+        }
+    }
+
+    /// Says nothing about which video, only that this browser keeps the screen on.
+    static func isPlayingVideo(_ app: String, _ keepers: [String]) -> Bool {
+        keepers.contains { $0.hasPrefix(app) || (app == "Safari" && $0.contains("WebKit")) }
     }
 
     static func group(_ rows: [ProcRow]) -> [AppUse] {
