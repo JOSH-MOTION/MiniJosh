@@ -3,7 +3,7 @@ name: Live download
 on:
   workflow_dispatch:
   push:
-    paths: [version.txt, tests/**, .github/workflows/live.yml]
+    paths: [version.txt, release.py, tests/**, .github/workflows/live.yml]
 permissions:
   contents: read
 jobs:

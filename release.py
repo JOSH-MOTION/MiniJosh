@@ -21,7 +21,9 @@ def pack(src, inner, name):
                 i.create_system = 3; i.compress_type = zipfile.ZIP_DEFLATED
                 z.writestr(i, f.read_bytes())
     # Its own name for the updater, so nobody is handed an older copy kept by GitHub's servers.
-    for old in (root/'downloads').glob(name[:-4] + '-[0-9]*.zip'): old.unlink()
+    # The version before stays too: for a few minutes some people are still told about that one.
+    for old in (root/'downloads').glob(name[:-4] + '-[0-9]*.zip'):
+        if int(old.stem.rsplit('-', 1)[1]) < v - 1: old.unlink()
     shutil.copy(out, root/'downloads'/f'{name[:-4]}-{v}.zip')
     return hashlib.sha256(out.read_bytes()).hexdigest()
 m = pack('mac', 'Mini Josh', 'Mini-Josh.zip'); w = pack('windows', 'Mini Josh Windows', 'Mini-Josh-Windows.zip')
