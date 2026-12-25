@@ -1,0 +1,56 @@
+# Tries the public download exactly as people use it. Start it by hand, or it runs when main changes.
+name: Live download
+on:
+  workflow_dispatch:
+  push:
+    paths: [version.txt, tests/**, .github/workflows/live.yml]
+permissions:
+  contents: read
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install from the public link
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/JOSH-MOTION/MiniJosh/main/get.sh | bash
+          sleep 8
+          pgrep -x MiniJosh
+          screencapture -x before.png || true
+      - name: Update himself
+        run: |
+          rm -rf "$HOME/Applications/Mini Josh.app.old"; pkill -x MiniJosh; sleep 1
+          stat -f %m "$HOME/Applications/Mini Josh.app/Contents/MacOS/MiniJosh" > /tmp/a
+          mkdir /tmp/t; cp tests/update.swift /tmp/t/main.swift
+          swiftc -swift-version 5 /tmp/t/main.swift mac/Sources/Core.swift mac/Sources/Update.swift -o /tmp/t/run
+          /tmp/t/run
+          stat -f %m "$HOME/Applications/Mini Josh.app/Contents/MacOS/MiniJosh" > /tmp/b
+          if cmp /tmp/a /tmp/b; then echo "::error::the app was not replaced"; exit 1; fi
+          sleep 6; pgrep -x MiniJosh
+          screencapture -x after.png || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ matrix.os }}", path: "*.png" }
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Install from the public link
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/JOSH-MOTION/MiniJosh/raw/main/downloads/Mini-Josh-Windows.zip -OutFile m.zip
+          Expand-Archive m.zip -DestinationPath .
+          cmd /c '"Mini Josh Windows\install.bat"' 
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Start-Sleep 15
+          Get-Process MiniJosh -ErrorAction Stop
+          if (Test-Path "$env:LOCALAPPDATA\MiniJosh\error.log") { Get-Content "$env:LOCALAPPDATA\MiniJosh\error.log"; exit 1 }
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height
+          [Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$b.Size); $i.Save("$pwd\win.png")
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows, path: win.png }
