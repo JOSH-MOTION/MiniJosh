@@ -40,7 +40,7 @@ final class Updater {
         }
         // Only a file with the exact fingerprint from version.txt is accepted.
         let right: (Data) -> Bool = { SHA256.hash(data: $0).map { String(format: "%02x", $0) }.joined() == r.mac }
-        get("downloads/Mini-Josh.zip", good: right) { data in
+        get("downloads/Mini-Josh-\(r.version).zip", good: right) { data in
             guard let data = data else { finish("I couldn't get the new version now. Check the internet, or try again later."); return }
             let folder = FileManager.default.temporaryDirectory.appendingPathComponent("MiniJosh-" + UUID().uuidString)
             defer { try? FileManager.default.removeItem(at: folder) }

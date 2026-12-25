@@ -1,4 +1,4 @@
-version=5
+version=6
 note=Updates are more reliable, and there's a Refresh button that closes the apps you're not using.
-mac=1a06ef59b76282f84b12acf1158bd8abdace79ac078b3aefad4a4076f9554962
-windows=bfcdb9c5fcba8c4776bf953c9d51a398e15a9024c8100caf97291c1575a24c4f
+mac=b280a58219ec8fbe5c405e0ca4cd52dfb9590d6bdc2b6352462d388546d1798f
+windows=8180394224f6f270d729f5a590396ea98059a6d86e0e4fad65de4f14fdb2463c

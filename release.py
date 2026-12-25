@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Makes a release: python3 release.py <version> "<what's new>"  (run from the repo folder)"""
-import hashlib, pathlib, re, sys, zipfile
+import hashlib, pathlib, re, shutil, sys, zipfile
 v, note = int(sys.argv[1]), ' '.join(sys.argv[2].split())
 root = pathlib.Path(__file__).parent
 def sub(p, pat, new):
@@ -20,6 +20,9 @@ def pack(src, inner, name):
                 i.external_attr = (0o755 if f.suffix == '.command' else 0o644) << 16 | 0x80000000
                 i.create_system = 3; i.compress_type = zipfile.ZIP_DEFLATED
                 z.writestr(i, f.read_bytes())
+    # Its own name for the updater, so nobody is handed an older copy kept by GitHub's servers.
+    for old in (root/'downloads').glob(name[:-4] + '-[0-9]*.zip'): old.unlink()
+    shutil.copy(out, root/'downloads'/f'{name[:-4]}-{v}.zip')
     return hashlib.sha256(out.read_bytes()).hexdigest()
 m = pack('mac', 'Mini Josh', 'Mini-Josh.zip'); w = pack('windows', 'Mini Josh Windows', 'Mini-Josh-Windows.zip')
 (root/'version.txt').write_text(f'version={v}\nnote={note}\nmac={m}\nwindows={w}\n')

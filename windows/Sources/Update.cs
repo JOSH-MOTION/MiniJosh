@@ -85,7 +85,7 @@ namespace MiniJosh
             try
             {
                 // Only a file with the exact fingerprint from version.txt is accepted.
-                byte[] data = Get("downloads/Mini-Josh-Windows.zip", d => Print(d) == r.Hash);
+                byte[] data = Get("downloads/Mini-Josh-Windows-" + r.Version + ".zip", d => Print(d) == r.Hash);
                 if (data == null) return "I couldn't get the new version now. Check the internet, or try again later.";
 
                 Directory.CreateDirectory(folder);

@@ -30,7 +30,7 @@ namespace MiniJosh
     /// version.txt on GitHub: one "name=value" per line.
     public class Release
     {
-        public const int Mine = 5;
+        public const int Mine = 6;
         public int Version;
         public string Note, Hash;
 
