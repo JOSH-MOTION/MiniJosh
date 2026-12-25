@@ -1,0 +1,4 @@
+version=2
+note=He notices what you're doing, moves slower, and gives clear steps when the machine heats up.
+mac=ec0adb93e661a59d3891c773cb3587b5766377daa82d49ab1b181bb1dd3f916c
+windows=fd51fb4170527c3ff72831540e03e6cb11130cd5fd0fe44edd220185ff5a1692

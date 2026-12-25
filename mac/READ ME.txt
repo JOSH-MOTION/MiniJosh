@@ -1,0 +1,22 @@
+MINI JOSH
+
+Install
+1. Unzip this folder.
+2. Open Terminal, type:  bash   then a space
+3. Drag install.command into the Terminal window and press Enter.
+If your Mac asks for Command Line Tools, click Install, wait, then repeat step 3.
+
+Use
+Click him       see memory, processor and the biggest apps
+Drag him        put him anywhere
+Right-click     eject drives, size, tricks, energy (playful, calm, stand still), photo face, auto-close, never-close list, start at login, hide, quit
+
+He also tells you when a screen, drive, SD card or charger is connected or removed.
+He comments on the app in front (its name only, never what is inside it). Turn it off in the menu.
+He always uses a normal Quit, never a force quit.
+He checks GitHub for new versions. Everything he records stays on your Mac. The history is in
+~/Library/Application Support/MiniJosh/history.csv
+
+Remove
+Right-click > turn off "Start when I log in", then Quit.
+Delete "Mini Josh" from the Applications folder inside your home folder.

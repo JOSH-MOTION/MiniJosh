@@ -1,0 +1,20 @@
+MINI JOSH FOR WINDOWS (10 and 11)
+
+Install
+1. Right-click the zip, choose "Extract All".
+2. Open the new folder and double-click install.bat.
+If Windows asks whether to run it, choose Run (or More info > Run anyway).
+
+Use
+Click him       see memory, processor and the biggest apps
+Drag him        put him anywhere
+Right-click     eject drives, size, tricks, energy, photo face, auto-close, start at login, hide, quit
+The same menu is on his icon near the clock.
+
+He comments on the app in front. In browsers he only checks the window title for a video site. Nothing is saved or sent.
+He closes apps the normal way, like pressing X. He never forces them.
+He checks GitHub for new versions. Everything he records stays on this PC, in %LOCALAPPDATA%\MiniJosh\data
+
+Remove
+Right-click him, untick "Start when I log in", then Quit.
+Delete the folder %LOCALAPPDATA%\MiniJosh and the Start menu shortcut.
