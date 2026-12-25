@@ -1,4 +1,4 @@
-version=4
-note=Fixes installing on older Macs. Plus Refresh: I close the apps you're not using, all at once.
-mac=9edc1c9f7e2114d65b3b60735bf4a31d845cfbd345d2ef7a26c40c428428fcfd
-windows=ab73db05983b76f2922bfcd1a9e875b92605a3ae788d173848768c0266943422
+version=5
+note=Updates are more reliable, and there's a Refresh button that closes the apps you're not using.
+mac=1a06ef59b76282f84b12acf1158bd8abdace79ac078b3aefad4a4076f9554962
+windows=bfcdb9c5fcba8c4776bf953c9d51a398e15a9024c8100caf97291c1575a24c4f
