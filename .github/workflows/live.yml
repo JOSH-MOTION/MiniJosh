@@ -1,4 +1,4 @@
-# Tries the public download exactly as people use it. Start it by hand, or it runs when main changes.
+# Tries the public download, and the updater, exactly as people use it. Start it by hand, or it runs when main changes.
 name: Live download
 on:
   workflow_dispatch:
